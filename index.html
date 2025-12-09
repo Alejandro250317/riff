@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riff - Tu Música</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #login-page-container {
+            background-color: #181818;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            width: 320px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        input {
+            background-color: #333;
+            border: 1px solid #555;
+            border-radius: 5px;
+            color: #fff;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        input::placeholder {
+            color: #b3b3b3;
+        }
+
+        button {
+            background-color: #1DB954;
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            padding: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #1ED760;
+        }
+
+        a {
+            color: #1DB954;
+            text-decoration: none;
+            margin-top: 20px;
+            display: inline-block;
+            font-size: 0.9em;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Ocultar el formulario de registro por defecto */
+        #register-form-container {
+            display: none;
+        }
+
+        /* Ocultar el formulario de verificación por defecto */
+        #verification-form-container {
+            display: none;
+        }
+
+        .error-message {
+            color: #ff5555; /* Un color rojo para destacar el error */
+            font-size: 0.9em;
+            margin-top: 15px;
+            display: none; /* Oculto por defecto */
+        }
+    </style>
+    <style>
+        /* --- Contenedor Principal de la App --- */
+        #app-container {
+            display: none; /* Oculto por defecto */
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+            background-color: #121212;
+        }
+
+        /* --- Cabecera --- */
+        header {
+            background-color: #1a1a1a;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            border-bottom: 1px solid #282828;
+            flex-shrink: 0;
+        }
+
+        /* --- Contenido Principal (Lista de canciones) --- */
+        main {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        #add-song-container {
+            background-color: #282828;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #add-song-container:hover {
+            background-color: #333;
+        }
+
+        .song-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .song-item:hover {
+            background-color: #282828;
+        }
+
+        .song-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+        .song-play-area {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .song-details h3 { margin: 0; font-size: 1em; }
+        .song-details p { margin: 0; color: #b3b3b3; font-size: 0.9em; }
+
+        .song-details {
+            flex-grow: 1; /* Empuja el botón de borrar al final */
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: color 0.3s;
+        }
+        .delete-btn:hover { color: #ff5555; }
+        /* --- Reproductor (Footer) --- */
+        footer {
+            background-color: #181818;
+            padding: 15px 20px;
+            border-top: 1px solid #282828;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #player-info { font-size: 0.9em; margin-bottom: 10px; }
+
+        .player-controls button {
+            background: none;
+            border: 1px solid #fff;
+            color: #fff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            margin: 0 10px;
+            font-size: 1.2em;
+        }
+
+        #play-pause-btn { width: 50px; height: 50px; }
+
+        }
+
+        /* --- Estilos del Asistente IA (Gato-Bot) --- */
+        #ia-cat-container {
+            position: fixed;
+            bottom: 100px; /* Un poco más arriba del reproductor */
+            right: 20px;
+            z-index: 1000;
+        }
+
+        #ia-cat-button {
+            background-color: #1DB954;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 2em;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: transform 0.3s, background-color 0.3s;
+        }
+
+        #ia-cat-button:hover {
+            transform: scale(1.1);
+            background-color: #1ED760;
+        }
+
+        #ia-cat-dialog {
+            display: none; /* Oculto por defecto */
+            position: absolute;
+            bottom: 75px; /* Justo encima del botón */
+            right: 0;
+            width: 280px;
+            background-color: #282828;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            border: 1px solid #444;
+        }
+
+        #ia-cat-dialog p {
+            margin: 0 0 15px 0;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        #ia-cat-actions button {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-page-container">
+        <!-- Formulario de Inicio de Sesión (Visible por defecto) -->
+        <div id="login-form-container">
+            <h1>Bienvenido a Riff</h1>
+            <form class="form-container" id="login-form">
+                <input type="email" id="login-email" placeholder="Correo electrónico" required>
+                <input type="password" id="login-password" placeholder="Contraseña" required>
+                <button type="submit">Entrar</button>
+            </form>
+            <p id="login-error" class="error-message"></p>
+            <a href="#" id="show-register-link">¿No tienes cuenta? Regístrate</a>
+        </div>
+
+        <!-- Formulario de Registro (Oculto por defecto) -->
+        <div id="register-form-container">
+            <h1>Crear Cuenta</h1>
+            <form class="form-container" id="register-form">
+                <input type="tel" id="register-phone" placeholder="Número de teléfono" required>
+                <input type="email" id="register-email" placeholder="Correo electrónico" required>
+                <input type="password" id="register-password" placeholder="Contraseña" required>
+                <button type="submit">Registrarse</button>
+            </form>
+            <p id="register-error" class="error-message"></p>
+            <a href="#" id="show-login-link">¿Ya tienes cuenta? Inicia sesión</a>
+        </div>
+
+        <!-- Formulario de Verificación (Oculto por defecto) -->
+        <div id="verification-form-container">
+            <h1>Verificar Teléfono</h1>
+            <p style="color: #b3b3b3; font-size: 0.9em; margin-bottom: 20px;">Introduce el código de 6 dígitos que enviamos a tu número.</p>
+            <form class="form-container" id="verification-form">
+                <input type="text" id="verification-code" placeholder="Código de confirmación" required>
+                <button type="submit">Verificar y Crear Cuenta</button>
+            </form>
+            <p id="verification-error" class="error-message"></p>
+        </div>
+    </div>
+
+    <!-- 2. Contenedor de la Aplicación de Música -->
+    <div id="app-container">
+        <header>
+            <p id="iaTexto"></p>
+        </header>
+
+        <main>
+            <div id="add-song-container">
+                <h3>Añadir Nuevas Canciones</h3>
+                <p>Haz clic aquí para abrir tus archivos</p>
+                <input type="file" id="song-file-input" accept="audio/*" multiple style="display: none;">
+            </div>
+            <h3>Tu biblioteca</h3>
+            <p id="minutos" style="color: #b3b3b3; text-align: center; margin-bottom: 15px;"></p>
+            <ul class="song-list" id="song-list">
+                <!-- Las canciones se agregarán aquí con JavaScript -->
+            </ul>
+        </main>
+
+        <footer>
+            <audio id="audio-player"></audio>
+            <div id="player-info">Selecciona una canción</div>
+            <div class="player-controls">
+                <button id="prev-btn">⏮</button>
+                <button id="play-pause-btn">▶</button>
+                <button id="next-btn">⏭</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 3. Contenedor del Asistente IA (Gato-Bot) -->
+    <div id="ia-cat-container" style="display: none;">
+        <div id="ia-cat-dialog">
+            <p id="ia-cat-response">Miau... Soy Riffy, tu asistente felino. ¿En qué te puedo ayudar?</p>
+            <div id="ia-cat-actions">
+                <button id="ia-recommend-btn">Recomiéndame algo</button>
+                <button id="ia-gossip-btn">Cuéntame un chisme</button>
+                <button id="ia-joke-btn">Dime un chiste</button>
+            </div>
+        </div>
+        <button id="ia-cat-button">🐱</button>
+    </div>
+
+
+    <script>
+        // --- Elementos del DOM ---
+        const loginPageContainer = document.getElementById('login-page-container');
+        const loginFormContainer = document.getElementById('login-form-container');
+        const registerContainer = document.getElementById('register-form-container');
+        const verificationContainer = document.getElementById('verification-form-container');
+        const showRegisterLink = document.getElementById('show-register-link');
+        const showLoginLink = document.getElementById('show-login-link');
+
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const verificationForm = document.getElementById('verification-form');
+        const loginError = document.getElementById('login-error');
+        const verificationError = document.getElementById('verification-error');
+
+        // Elementos de la App de Música
+        const appContainer = document.getElementById('app-container');
+        const songList = document.getElementById('song-list');
+        const audioPlayer = document.getElementById('audio-player');
+        const playerInfo = document.getElementById('player-info');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const songFileInput = document.getElementById('song-file-input');
+        const addSongContainer = document.getElementById('add-song-container');
+
+        // Elementos del Asistente IA
+        const iaCatContainer = document.getElementById('ia-cat-container');
+        const iaCatButton = document.getElementById('ia-cat-button');
+        const iaCatDialog = document.getElementById('ia-cat-dialog');
+        const iaCatResponse = document.getElementById('ia-cat-response');
+        const iaCatActions = document.getElementById('ia-cat-actions');
+
+
+        let songs = [];
+        let currentSongIndex = 0;
+
+        let listeningTime = Number(localStorage.getItem("listeningTime") || 0);
+        let timeInterval = null;
+
+        let tempUserData = {}; // Para guardar datos temporalmente antes de verificar
+        const FAKE_VERIFICATION_CODE = "123456"; // Código de simulación
+
+        // --- Lógica para cambiar entre formularios ---
+
+        // Mostrar formulario de registro
+        showRegisterLink.addEventListener('click', (e) => {
+            e.preventDefault(); // Evita que el enlace recargue la página
+            loginFormContainer.style.display = 'none';
+            verificationContainer.style.display = 'none';
+            registerContainer.style.display = 'block';
+        });
+
+        // Mostrar formulario de inicio de sesión
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerContainer.style.display = 'none';
+            verificationContainer.style.display = 'none';
+            loginFormContainer.style.display = 'block';
+        });
+
+        // --- Lógica de Registro ---
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const phone = document.getElementById('register-phone').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+
+            // Guardamos los datos temporalmente
+            tempUserData = { phone, email, password };
+
+            // Ocultamos el formulario de registro y mostramos el de verificación
+            registerContainer.style.display = 'none';
+            verificationContainer.style.display = 'block';
+
+            // --- SIMULACIÓN DE ENVÍO DE SMS ---
+            // En una app real, aquí llamarías a tu backend para que envíe el SMS.
+            alert(`(SIMULACIÓN) Tu código de verificación para el número ${phone} es: ${FAKE_VERIFICATION_CODE}`);
+        });
+
+        // --- Lógica de Verificación de Código ---
+        verificationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            verificationError.style.display = 'none';
+            const code = document.getElementById('verification-code').value;
+
+            if (code === FAKE_VERIFICATION_CODE) {
+                // Si el código es correcto, guardamos los datos permanentemente
+                localStorage.setItem('userEmail', tempUserData.email);
+                localStorage.setItem('userPassword', tempUserData.password);
+                localStorage.setItem('userPhone', tempUserData.phone);
+
+                alert('¡Verificación exitosa! Tu cuenta ha sido creada. Ahora puedes iniciar sesión.');
+                showLoginLink.click(); // Llevamos al usuario a la pantalla de login
+            } else {
+                verificationError.textContent = 'El código de confirmación es incorrecto.';
+                verificationError.style.display = 'block';
+            }
+        });
+
+        // --- Lógica de Inicio de Sesión ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            loginError.style.display = 'none'; // Oculta el mensaje de error al intentar de nuevo
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            // Obtenemos los datos guardados durante el registro
+            const storedEmail = localStorage.getItem('userEmail');
+            const storedPassword = localStorage.getItem('userPassword');
+            
+            // Simulamos una pequeña demora para que parezca más real
+            if (email.trim() === storedEmail && password === storedPassword) {                
+                // Ocultar página de login y mostrar la app de música
+                loginPageContainer.style.display = 'none';
+                appContainer.style.display = 'flex';
+                iaCatContainer.style.display = 'block'; // Mostrar el Gato-Bot
+                document.getElementById("iaTexto").textContent = saludoIA();
+                loadUserSongs();
+                mostrarMinutos(); // Mostrar minutos al iniciar
+                renderSongList();
+            } else {
+                loginError.textContent = 'Correo o contraseña incorrectos.';
+                loginError.style.display = 'block'; // Muestra el mensaje de error
+            }
+        });
+
+        // --- LÓGICA DE LA APP DE MÚSICA ---
+
+        function saludoIA() {
+            const hora = new Date().getHours();
+            let saludo = "";
+        
+            if (hora < 12) saludo = "¡Buenos días!";
+            else if (hora < 18) saludo = "¡Buenas tardes!";
+            else saludo = "¡Buenas noches!";
+        
+            return `${saludo} Soy tu asistente musical 🎶.`;
+        }
+
+        // -------------------- IndexedDB helper --------------------
+        const DB_NAME = 'riffDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'songs';
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                        // index por título si quieres buscar rápido
+                        store.createIndex('title', 'title', { unique: false });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function addSongToDB(file) {
+            return openDB().then(db => {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const meta = {
+                        title: file.name.replace(/\.[^/.]+$/, ""),
+                        artist: 'Artista Desconocido',
+                        blob: file,
+                        cover: 'https://via.placeholder.com/50/1DB954/FFFFFF?text=R',
+                        createdAt: Date.now()
+                    };
+                    const req = store.add(meta);
+                    req.onsuccess = () => {
+                        resolve(req.result); // id del registro
+                    };
+                    req.onerror = () => reject(req.error);
+                });
+            });
+        }
+
+        function getAllSongsFromDB() {
+            return openDB().then(db => {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            });
+        }
+
+        function deleteSongFromDB(id) {
+            return openDB().then(db => {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            });
+        }
+
+        // -------------------- App: manejo de canciones --------------------
+        // let songs = []; // array en memoria con {id, title, artist, src, cover}
+        let createdObjectURLs = new Map(); // para poder revocar cuando borres
+
+        async function loadSongsFromDBAndRender() {
+            // Liberar cualquier objectURL anterior
+            createdObjectURLs.forEach(url => URL.revokeObjectURL(url));
+            createdObjectURLs.clear();
+            songs = [];
+
+            const records = await getAllSongsFromDB();
+            // records contienen blob -> crear objectURL para reproducir
+            records.forEach(rec => {
+                const blobUrl = URL.createObjectURL(rec.blob);
+                createdObjectURLs.set(rec.id, blobUrl);
+                songs.push({
+                    id: rec.id,
+                    title: rec.title,
+                    artist: rec.artist,
+                    src: blobUrl,
+                    cover: rec.cover
+                });
+            });
+
+            renderSongList();
+            mostrarMinutos(); // Actualizar minutos al cargar desde DB
+        }
+
+        // Reemplaza renderSongList por esta versión (no añade listeners aquí)
+        function loadUserSongs() {
+            // ahora delegamos a IndexedDB
+            loadSongsFromDBAndRender().catch(err => console.error('Error al cargar canciones DB:', err));
+        }
+
+        function renderSongList() {
+            songList.innerHTML = '';
+        
+            if (songs.length === 0) {
+                songList.innerHTML = '<p style="color: #b3b3b3; text-align: center;">Tu biblioteca está vacía. ¡Añade algunas canciones!</p>';
+                return;
+            }
+        
+            songs.forEach((song, index) => {
+                const li = document.createElement('li');
+                li.className = 'song-item';
+                li.innerHTML = `
+                    <div class="song-play-area" data-index="${index}" data-id="${song.id}">
+                        <img src="${song.cover}" alt="Cover">
+                        <div class="song-details">
+                            <h3>${song.title}</h3>
+                            <p>${song.artist}</p>
+                        </div>
+                    </div>
+                    <button class="delete-btn" data-index="${index}" data-id="${song.id}">🗑️</button>
+                `;
+                songList.appendChild(li);
+            });
+        }
+
+        // Modifica playSong ligeramente para usar songs[] actual
+        function playSong(index) {
+            if (!songs[index]) return;
+            currentSongIndex = index;
+            const song = songs[currentSongIndex];
+            audioPlayer.src = song.src;
+            playerInfo.textContent = `${song.title} - ${song.artist}`;
+            audioPlayer.play().catch(()=>{}); // manejar promesa por si autoplay bloqueado
+            playPauseBtn.textContent = '⏸';
+
+            clearInterval(timeInterval);
+
+            timeInterval = setInterval(() => {
+                listeningTime++;
+                localStorage.setItem("listeningTime", listeningTime);
+                mostrarMinutos(); // Actualizar la vista cada segundo
+            }, 1000);
+        }
+
+        // deleteSong ahora borra del DB y actualiza UI
+        async function deleteSong(index, id) {
+            const songToDelete = songs[index];
+            if (!songToDelete) return;
+
+            if (!confirm(`¿Estás seguro de que quieres eliminar "${songToDelete.title}"?`)) return;
+
+            // Si es la canción que se está reproduciendo, parar
+            if (audioPlayer.src && audioPlayer.src === songToDelete.src) {
+                audioPlayer.pause();
+                audioPlayer.src = '';
+                playerInfo.textContent = 'Selecciona una canción';
+                playPauseBtn.textContent = '▶';
+            }
+
+            // Borrar del DB
+            await deleteSongFromDB(id);
+
+            // revocar objectURL y actualizar arrays
+            if (createdObjectURLs.has(id)) {
+                URL.revokeObjectURL(createdObjectURLs.get(id));
+                createdObjectURLs.delete(id);
+            }
+
+            await loadSongsFromDBAndRender();
+        }
+
+        function mostrarMinutos() {
+            const min = Math.floor(listeningTime / 60);
+            const el = document.getElementById("minutos");
+            if (el) el.textContent = `Has escuchado música por ${min} minutos 🎧`;
+        }
+
+        // Listener único para play/delete (añádelo UNA vez, fuera de renderSongList)
+        songList.addEventListener('click', function (e) {
+            const playArea = e.target.closest('.song-play-area');
+            const deleteBtn = e.target.closest('.delete-btn');
+        
+            if (playArea) {
+                const index = parseInt(playArea.dataset.index, 10);
+                playSong(index);
+            }
+        
+            if (deleteBtn) {
+                const index = parseInt(deleteBtn.dataset.index, 10);
+                const id = parseInt(deleteBtn.dataset.id, 10);
+                // Llamar a eliminación
+                deleteSong(index, id);
+            }
+        });
+
+
+        playPauseBtn.addEventListener('click', () => {
+            if (audioPlayer.paused) {
+                if (audioPlayer.src) { audioPlayer.play(); playPauseBtn.textContent = '⏸'; }
+            } else {
+                audioPlayer.pause(); 
+                playPauseBtn.textContent = '▶';
+                clearInterval(timeInterval);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (songs.length === 0) return;
+            currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+            playSong(currentSongIndex);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (songs.length === 0) return;
+            currentSongIndex = (currentSongIndex + 1) % songs.length;
+            playSong(currentSongIndex);
+        });
+
+        addSongContainer.addEventListener('click', () => songFileInput.click());
+
+        // -------------------- Añadir archivos (input) --------------------
+        songFileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+        
+            // Añadir cada archivo al DB (await para asegurar consistencia)
+            for (const file of files) {
+                try {
+                    await addSongToDB(file);
+                } catch (err) {
+                    console.error('Error guardando en DB:', err);
+                    alert('Error al guardar una canción: ' + (err.message || err));
+                }
+            }
+
+            // recargar desde DB y mostrar
+            await loadSongsFromDBAndRender();
+        
+            e.target.value = ''; 
+        });
+
+        // Opcional: limpiar objectURLs cuando cierras la página (buena práctica)
+        window.addEventListener('beforeunload', () => {
+            createdObjectURLs.forEach(url => URL.revokeObjectURL(url));
+            createdObjectURLs.clear();
+        });
+
+        // --- LÓGICA DEL ASISTENTE IA (GATO-BOT) ---
+
+        const chistes = [
+            "¿Qué le dice un GIF a un JPEG? ¡Anímate, hombre!",
+            "¿Por qué los gatos son tan malos jugando al póker? Porque siempre tienen un As en la manga.",
+            "¿Cuál es el colmo de un músico? Que su mujer se llame Amparo y viva en un bajo con rejas.",
+            "Fui a una tienda de música a comprar un reloj. El vendedor me dijo: 'Lo siento, no vendemos tiempo'.",
+            "¿Qué hace un gato en un gimnasio? ¡Gat-lletismo!"
+        ];
+
+        const chismes = [
+            "He oído que el autotune se inventó porque un productor no dejaba de estornudar en mitad de una grabación. Miau.",
+            "Se rumorea que el bajo de una famosa banda de rock en realidad es un gato estirado. Suena bien, ¿no?",
+            "Me contaron que el 'Pa-pa-pa' de Lady Gaga en Poker Face es el código morse para 'quiero atún'.",
+            "Dicen que si pones un disco de vinilo al revés, se escucha la receta secreta de lasaña de mi abuela gata.",
+            "Un pajarito me dijo que el reguetón fue creado por un gato que caminó sobre un teclado con el 'delay' activado. Purrrr."
+        ];
+
+        function mostrarRespuestaIA(html, conAcciones = false) {
+            iaCatResponse.innerHTML = html;
+            iaCatActions.style.display = conAcciones ? 'block' : 'none';
+        }
+
+        iaCatButton.addEventListener('click', () => {
+            const isDialogVisible = iaCatDialog.style.display === 'block';
+            iaCatDialog.style.display = isDialogVisible ? 'none' : 'block';
+            // Al abrir, restaurar el mensaje inicial y los botones
+            if (!isDialogVisible) {
+                mostrarRespuestaIA("Miau... Soy Riffy, tu asistente felino. ¿En qué te puedo ayudar?", true);
+            }
+        });
+
+        document.getElementById('ia-recommend-btn').addEventListener('click', () => {
+            if (songs.length === 0) {
+                mostrarRespuestaIA("¡Miau! Tu biblioteca está vacía. Añade algunas canciones y te recomendaré la mejor.");
+                return;
+            }
+            const randomIndex = Math.floor(Math.random() * songs.length);
+            const cancion = songs[randomIndex];
+            const html = `Creo que te gustaría escuchar "${cancion.title}". <a href="#" onclick="playSong(${randomIndex}); return false;">¡Dale al play!</a> 🎵`;
+            mostrarRespuestaIA(html);
+        });
+
+        document.getElementById('ia-gossip-btn').addEventListener('click', () => {
+            const chisme = chismes[Math.floor(Math.random() * chismes.length)];
+            mostrarRespuestaIA(`Psst, acércate... ${chisme}`);
+        });
+
+        document.getElementById('ia-joke-btn').addEventListener('click', () => {
+            const chiste = chistes[Math.floor(Math.random() * chistes.length)];
+            mostrarRespuestaIA(chiste);
+        });
+
+        // Cerrar el diálogo si se hace clic fuera
+        document.addEventListener('click', function(event) {
+            if (!iaCatContainer.contains(event.target)) {
+                iaCatDialog.style.display = 'none';
+            }
+        });
+
+    </script>
+
+</body>
+</html>
